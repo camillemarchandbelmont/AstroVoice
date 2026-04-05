@@ -351,6 +351,9 @@ class TestSystemReadiness:
             "test_tarot_data",
             "test_tarot_tools",
             "test_validation",
+            "test_voice_config",
+            "test_voice_pipeline",
+            "test_voice_ws",
         ]
         for name in expected_tests:
             assert name in test_names, f"Missing test file: {name}.py"

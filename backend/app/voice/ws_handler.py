@@ -24,6 +24,7 @@ import logging
 import queue
 
 from fastapi import WebSocket, WebSocketDisconnect
+from starlette.websockets import WebSocketState
 from strands.experimental.bidi.types.events import BidiAudioInputEvent
 
 from app.agent.astrovoice_agent import ALL_TOOLS
@@ -31,6 +32,20 @@ from app.voice.bidi_agent import create_bidi_agent
 from app.voice.tool_result_hook import patch_tools_for_voice
 
 logger = logging.getLogger(__name__)
+
+# Suppress noisy awscrt traceback on disconnect (expected behavior)
+logging.getLogger("awscrt").setLevel(logging.CRITICAL)
+
+
+async def _safe_send(ws: WebSocket, data: dict) -> bool:
+    """Send JSON to WebSocket, returning False if connection is closed."""
+    try:
+        if ws.client_state == WebSocketState.CONNECTED:
+            await ws.send_json(data)
+            return True
+    except Exception:
+        pass
+    return False
 
 
 async def voice_ws_handler(ws: WebSocket) -> None:
@@ -45,17 +60,16 @@ async def voice_ws_handler(ws: WebSocket) -> None:
         raw = await ws.receive_text()
         msg = json.loads(raw)
         if msg.get("type") != "start":
-            await ws.send_json({"type": "error", "message": "Expected start message"})
+            await _safe_send(ws, {"type": "error", "message": "Expected start message"})
             await ws.close()
             return
 
         # Create BidiAgent with patched tools to capture visual results
-        # Use thread-safe queue since tools execute in worker threads
         tool_result_queue: queue.Queue = queue.Queue()
         patched_tools = patch_tools_for_voice(ALL_TOOLS, tool_result_queue)
         agent = create_bidi_agent(tools=patched_tools)
         await agent.start()
-        await ws.send_json({"type": "started"})
+        await _safe_send(ws, {"type": "started"})
         logger.info("Voice session started")
 
         # Background task: poll thread-safe queue and forward tool results → WebSocket
@@ -64,28 +78,27 @@ async def voice_ws_handler(ws: WebSocket) -> None:
                 while True:
                     try:
                         result = tool_result_queue.get_nowait()
-                        logger.info("Forwarding tool result to browser: %s", result["tool_name"])
-                        await ws.send_json({
+                        logger.info("Forwarding tool result: %s", result["tool_name"])
+                        if not await _safe_send(ws, {
                             "type": "tool_result",
                             "name": result["tool_name"],
                             "data": result["data"],
-                        })
+                        }):
+                            return
                     except queue.Empty:
                         await asyncio.sleep(0.1)
             except asyncio.CancelledError:
-                # Drain remaining items before exit
+                # Drain remaining items
                 while not tool_result_queue.empty():
                     try:
                         result = tool_result_queue.get_nowait()
-                        await ws.send_json({
+                        await _safe_send(ws, {
                             "type": "tool_result",
                             "name": result["tool_name"],
                             "data": result["data"],
                         })
                     except (queue.Empty, Exception):
                         break
-            except Exception as e:
-                logger.error("Tool result forwarding error: %s", e)
 
         tool_result_task = asyncio.create_task(forward_tool_results())
 
@@ -96,33 +109,35 @@ async def voice_ws_handler(ws: WebSocket) -> None:
                     event_type = event.get("type", "")
 
                     if event_type == "bidi_audio_stream":
-                        await ws.send_json({
+                        if not await _safe_send(ws, {
                             "type": "audio",
                             "data": event["audio"],
                             "sample_rate": event.get("sample_rate", 24000),
-                        })
+                        }):
+                            return
 
                     elif event_type == "bidi_transcript_stream":
-                        await ws.send_json({
+                        if not await _safe_send(ws, {
                             "type": "transcript",
                             "role": event["role"],
                             "text": event.get("current_transcript") or event["text"],
                             "is_final": event.get("is_final", False),
-                        })
+                        }):
+                            return
 
                     elif event_type == "tool_use_stream":
                         tool_use = event.get("current_tool_use", {})
-                        await ws.send_json({
+                        await _safe_send(ws, {
                             "type": "tool_call",
                             "name": tool_use.get("name", ""),
                             "args": str(tool_use.get("input", "")),
                         })
 
                     elif event_type == "bidi_interruption":
-                        await ws.send_json({"type": "interrupted"})
+                        await _safe_send(ws, {"type": "interrupted"})
 
                     elif event_type == "bidi_error":
-                        await ws.send_json({
+                        await _safe_send(ws, {
                             "type": "error",
                             "message": event.get("message", "Unknown error"),
                         })
@@ -131,10 +146,7 @@ async def voice_ws_handler(ws: WebSocket) -> None:
                 pass
             except Exception as e:
                 logger.error("Output forwarding error: %s", e)
-                try:
-                    await ws.send_json({"type": "error", "message": str(e)})
-                except Exception:
-                    pass
+                await _safe_send(ws, {"type": "error", "message": str(e)})
 
         receive_task = asyncio.create_task(forward_output())
 
@@ -162,25 +174,23 @@ async def voice_ws_handler(ws: WebSocket) -> None:
         logger.info("Voice WebSocket disconnected")
     except Exception as e:
         logger.error("Voice session error: %s", e)
-        try:
-            await ws.send_json({"type": "error", "message": str(e)})
-        except Exception:
-            pass
+        await _safe_send(ws, {"type": "error", "message": str(e)})
     finally:
-        for task in [receive_task, tool_result_task]:
-            if task and not task.done():
-                task.cancel()
-                try:
-                    await task
-                except asyncio.CancelledError:
-                    pass
+        # Stop agent FIRST so awscrt closes the stream gracefully
         if agent:
             try:
                 await agent.stop()
             except Exception:
                 pass
-        try:
-            await ws.send_json({"type": "stopped"})
-        except Exception:
-            pass
+
+        # Then cancel background tasks
+        for task in [receive_task, tool_result_task]:
+            if task and not task.done():
+                task.cancel()
+                try:
+                    await task
+                except (asyncio.CancelledError, Exception):
+                    pass
+
+        await _safe_send(ws, {"type": "stopped"})
         logger.info("Voice session ended")
