@@ -11,6 +11,7 @@ import type { VoiceStatus, Transcript, ActiveToolCall, ChatMessage } from "../ty
 export interface UseVoiceAgentReturn {
   status: VoiceStatus;
   transcript: Transcript | null;
+  transcripts: Transcript[];
   activeToolCall: ActiveToolCall | null;
   voiceMessages: ChatMessage[];
   startVoice: () => void;
@@ -22,6 +23,7 @@ const WS_URL = `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${win
 export function useVoiceAgent(): UseVoiceAgentReturn {
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [transcript, setTranscript] = useState<Transcript | null>(null);
+  const [transcripts, setTranscripts] = useState<Transcript[]>([]);
   const [activeToolCall, setActiveToolCall] = useState<ActiveToolCall | null>(null);
   const [voiceMessages, setVoiceMessages] = useState<ChatMessage[]>([]);
 
@@ -62,13 +64,19 @@ export function useVoiceAgent(): UseVoiceAgentReturn {
           break;
 
         case "transcript":
-          setTranscript({
-            role: msg.role,
-            text: msg.text,
-            isFinal: msg.is_final,
-          });
-          if (msg.role === "user" && msg.is_final) {
-            setStatus("listening");
+          {
+            const t: Transcript = {
+              role: msg.role,
+              text: msg.text,
+              isFinal: msg.is_final,
+            };
+            setTranscript(t);
+            if (msg.is_final) {
+              setTranscripts((prev) => [...prev, t]);
+            }
+            if (msg.role === "user" && msg.is_final) {
+              setStatus("listening");
+            }
           }
           break;
 
@@ -135,9 +143,10 @@ export function useVoiceAgent(): UseVoiceAgentReturn {
       wsRef.current = null;
     }
     setStatus("idle");
+    setTranscripts([]);
     setActiveToolCall(null);
     setVoiceMessages([]);
   }
 
-  return { status, transcript, activeToolCall, voiceMessages, startVoice, stopVoice };
+  return { status, transcript, transcripts, activeToolCall, voiceMessages, startVoice, stopVoice };
 }

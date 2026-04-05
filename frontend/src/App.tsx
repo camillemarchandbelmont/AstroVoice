@@ -33,7 +33,7 @@ export default function App() {
         status={status}
         onSendSuggestion={sendMessage}
       />
-      <TranscriptOverlay status={voice.status} transcript={voice.transcript} />
+      <TranscriptOverlay status={voice.status} transcript={voice.transcript} transcripts={voice.transcripts} />
       <ChatInput
         onSend={sendMessage}
         disabled={isDisabled}

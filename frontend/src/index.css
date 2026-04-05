@@ -138,3 +138,9 @@ textarea {
 .voice-pulse {
   animation: voice-pulse 1.5s ease-in-out infinite;
 }
+
+/* Audio level bars animation */
+@keyframes audio-bar {
+  0% { height: 4px; }
+  100% { height: 16px; }
+}

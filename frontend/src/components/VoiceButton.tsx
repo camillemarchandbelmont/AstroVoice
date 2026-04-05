@@ -1,5 +1,5 @@
 /**
- * VoiceButton — Mic toggle with animated visual feedback.
+ * VoiceButton — Mic toggle with animated visual feedback and audio level bars.
  */
 
 import type { VoiceStatus } from "../types";
@@ -21,6 +21,7 @@ const STATUS_RING: Record<VoiceStatus, string> = {
 
 export default function VoiceButton({ status, onStart, onStop }: VoiceButtonProps) {
   const active = status !== "idle" && status !== "error";
+  const showBars = status === "listening" || status === "speaking";
 
   return (
     <button
@@ -31,7 +32,21 @@ export default function VoiceButton({ status, onStart, onStop }: VoiceButtonProp
       `}
       title={active ? "Arrêter la voix" : "Parler à ASTRA"}
     >
-      {active ? (
+      {showBars ? (
+        <div className="flex items-center gap-[3px] h-5">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className={`w-[3px] rounded-full ${
+                status === "listening" ? "bg-green-400" : "bg-amber-400"
+              }`}
+              style={{
+                animation: `audio-bar 0.8s ease-in-out ${i * 0.15}s infinite alternate`,
+              }}
+            />
+          ))}
+        </div>
+      ) : active ? (
         <svg className="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 24 24">
           <rect x="6" y="6" width="12" height="12" rx="2" />
         </svg>
