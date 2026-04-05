@@ -12,7 +12,7 @@ Backend → Browser:
   {"type": "audio", "data": "<base64 pcm>", "sample_rate": 24000}  — Audio from Nova
   {"type": "transcript", "role": "user"|"assistant", "text": "...", "is_final": bool}
   {"type": "tool_call", "name": "...", "args": "..."}
-  {"type": "tool_result", "name": "...", "content": "..."}
+  {"type": "tool_result", "name": "...", "data": {...}}
   {"type": "error", "message": "..."}
   {"type": "started"}                         — Session ready
   {"type": "stopped"}                         — Session ended
@@ -21,12 +21,14 @@ Backend → Browser:
 import asyncio
 import json
 import logging
+import queue
 
 from fastapi import WebSocket, WebSocketDisconnect
 from strands.experimental.bidi.types.events import BidiAudioInputEvent
 
+from app.agent.astrovoice_agent import ALL_TOOLS
 from app.voice.bidi_agent import create_bidi_agent
-from app.voice.tool_result_hook import ToolResultForwarder
+from app.voice.tool_result_hook import patch_tools_for_voice
 
 logger = logging.getLogger(__name__)
 
@@ -47,26 +49,41 @@ async def voice_ws_handler(ws: WebSocket) -> None:
             await ws.close()
             return
 
-        # Create and start the BidiAgent with tool result hook
-        tool_result_queue: asyncio.Queue = asyncio.Queue()
-        hook = ToolResultForwarder(tool_result_queue)
-        agent = create_bidi_agent(hooks=[hook])
+        # Create BidiAgent with patched tools to capture visual results
+        # Use thread-safe queue since tools execute in worker threads
+        tool_result_queue: queue.Queue = queue.Queue()
+        patched_tools = patch_tools_for_voice(ALL_TOOLS, tool_result_queue)
+        agent = create_bidi_agent(tools=patched_tools)
         await agent.start()
         await ws.send_json({"type": "started"})
         logger.info("Voice session started")
 
-        # Background task: forward tool results → WebSocket
+        # Background task: poll thread-safe queue and forward tool results → WebSocket
         async def forward_tool_results():
             try:
                 while True:
-                    result = await tool_result_queue.get()
-                    await ws.send_json({
-                        "type": "tool_result",
-                        "name": result["tool_name"],
-                        "data": result["data"],
-                    })
+                    try:
+                        result = tool_result_queue.get_nowait()
+                        logger.info("Forwarding tool result to browser: %s", result["tool_name"])
+                        await ws.send_json({
+                            "type": "tool_result",
+                            "name": result["tool_name"],
+                            "data": result["data"],
+                        })
+                    except queue.Empty:
+                        await asyncio.sleep(0.1)
             except asyncio.CancelledError:
-                pass
+                # Drain remaining items before exit
+                while not tool_result_queue.empty():
+                    try:
+                        result = tool_result_queue.get_nowait()
+                        await ws.send_json({
+                            "type": "tool_result",
+                            "name": result["tool_name"],
+                            "data": result["data"],
+                        })
+                    except (queue.Empty, Exception):
+                        break
             except Exception as e:
                 logger.error("Tool result forwarding error: %s", e)
 

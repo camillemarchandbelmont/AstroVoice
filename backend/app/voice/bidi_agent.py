@@ -18,9 +18,14 @@ logger = logging.getLogger(__name__)
 
 def create_bidi_agent(
     persona_id: str | None = None,
-    hooks: list | None = None,
+    tools: list | None = None,
 ) -> BidiAgent:
-    """Create a BidiAgent with Nova Sonic for voice conversations."""
+    """Create a BidiAgent with Nova Sonic for voice conversations.
+
+    Args:
+        persona_id: Optional persona identifier.
+        tools: Optional tool list override (e.g., wrapped tools for result capture).
+    """
     from app.agent.personas import ALL_PERSONAS
 
     persona = ALL_PERSONAS.get(persona_id, DEFAULT_PERSONA) if persona_id else DEFAULT_PERSONA
@@ -41,8 +46,7 @@ def create_bidi_agent(
     agent = BidiAgent(
         model=model,
         system_prompt=system_prompt,
-        tools=ALL_TOOLS,
-        hooks=hooks or [],
+        tools=tools or ALL_TOOLS,
     )
 
     logger.info(
