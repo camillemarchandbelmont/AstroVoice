@@ -26,3 +26,17 @@ export interface ActiveToolCall {
   toolCallId: string;
   toolName: string;
 }
+
+export type VoiceStatus =
+  | "idle"
+  | "connecting"
+  | "listening"
+  | "speaking"
+  | "tool_calling"
+  | "error";
+
+export interface Transcript {
+  role: "user" | "assistant";
+  text: string;
+  isFinal: boolean;
+}
