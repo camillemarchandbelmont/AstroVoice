@@ -16,7 +16,10 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 
-def create_bidi_agent(persona_id: str | None = None) -> BidiAgent:
+def create_bidi_agent(
+    persona_id: str | None = None,
+    hooks: list | None = None,
+) -> BidiAgent:
     """Create a BidiAgent with Nova Sonic for voice conversations."""
     from app.agent.personas import ALL_PERSONAS
 
@@ -39,6 +42,7 @@ def create_bidi_agent(persona_id: str | None = None) -> BidiAgent:
         model=model,
         system_prompt=system_prompt,
         tools=ALL_TOOLS,
+        hooks=hooks or [],
     )
 
     logger.info(

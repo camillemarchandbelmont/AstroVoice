@@ -26,6 +26,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 from strands.experimental.bidi.types.events import BidiAudioInputEvent
 
 from app.voice.bidi_agent import create_bidi_agent
+from app.voice.tool_result_hook import ToolResultForwarder
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,7 @@ async def voice_ws_handler(ws: WebSocket) -> None:
     await ws.accept()
     agent = None
     receive_task = None
+    tool_result_task = None
 
     try:
         # Wait for "start" message
@@ -45,11 +47,30 @@ async def voice_ws_handler(ws: WebSocket) -> None:
             await ws.close()
             return
 
-        # Create and start the BidiAgent
-        agent = create_bidi_agent()
+        # Create and start the BidiAgent with tool result hook
+        tool_result_queue: asyncio.Queue = asyncio.Queue()
+        hook = ToolResultForwarder(tool_result_queue)
+        agent = create_bidi_agent(hooks=[hook])
         await agent.start()
         await ws.send_json({"type": "started"})
         logger.info("Voice session started")
+
+        # Background task: forward tool results → WebSocket
+        async def forward_tool_results():
+            try:
+                while True:
+                    result = await tool_result_queue.get()
+                    await ws.send_json({
+                        "type": "tool_result",
+                        "name": result["tool_name"],
+                        "data": result["data"],
+                    })
+            except asyncio.CancelledError:
+                pass
+            except Exception as e:
+                logger.error("Tool result forwarding error: %s", e)
+
+        tool_result_task = asyncio.create_task(forward_tool_results())
 
         # Background task: forward BidiAgent output events → WebSocket
         async def forward_output():
@@ -129,12 +150,13 @@ async def voice_ws_handler(ws: WebSocket) -> None:
         except Exception:
             pass
     finally:
-        if receive_task and not receive_task.done():
-            receive_task.cancel()
-            try:
-                await receive_task
-            except asyncio.CancelledError:
-                pass
+        for task in [receive_task, tool_result_task]:
+            if task and not task.done():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
         if agent:
             try:
                 await agent.stop()

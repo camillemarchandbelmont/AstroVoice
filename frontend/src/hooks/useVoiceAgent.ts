@@ -3,14 +3,16 @@
  */
 
 import { useState, useRef, useCallback } from "react";
+import { v4 as uuidv4 } from "uuid";
 import { AudioCapture } from "../audio/capture";
 import { AudioPlayback } from "../audio/playback";
-import type { VoiceStatus, Transcript, ActiveToolCall } from "../types";
+import type { VoiceStatus, Transcript, ActiveToolCall, ChatMessage } from "../types";
 
 export interface UseVoiceAgentReturn {
   status: VoiceStatus;
   transcript: Transcript | null;
   activeToolCall: ActiveToolCall | null;
+  voiceMessages: ChatMessage[];
   startVoice: () => void;
   stopVoice: () => void;
 }
@@ -21,6 +23,7 @@ export function useVoiceAgent(): UseVoiceAgentReturn {
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [transcript, setTranscript] = useState<Transcript | null>(null);
   const [activeToolCall, setActiveToolCall] = useState<ActiveToolCall | null>(null);
+  const [voiceMessages, setVoiceMessages] = useState<ChatMessage[]>([]);
 
   const wsRef = useRef<WebSocket | null>(null);
   const captureRef = useRef<AudioCapture>(new AudioCapture());
@@ -76,6 +79,19 @@ export function useVoiceAgent(): UseVoiceAgentReturn {
 
         case "tool_result":
           setActiveToolCall(null);
+          // If the result has visual data (tarot, natal chart, etc.), add as a message
+          if (msg.data) {
+            setVoiceMessages((prev) => [
+              ...prev,
+              {
+                id: uuidv4(),
+                role: "assistant",
+                content: "",
+                timestamp: Date.now(),
+                toolData: msg.data,
+              },
+            ]);
+          }
           break;
 
         case "interrupted":
@@ -120,7 +136,8 @@ export function useVoiceAgent(): UseVoiceAgentReturn {
     }
     setStatus("idle");
     setActiveToolCall(null);
+    setVoiceMessages([]);
   }
 
-  return { status, transcript, activeToolCall, startVoice, stopVoice };
+  return { status, transcript, activeToolCall, voiceMessages, startVoice, stopVoice };
 }

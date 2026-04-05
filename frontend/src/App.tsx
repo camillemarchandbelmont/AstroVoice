@@ -21,11 +21,14 @@ export default function App() {
 
   const effectiveToolCall = voice.status !== "idle" ? voice.activeToolCall : activeToolCall;
 
+  // Merge text chat messages with voice tool results (tarot cards, charts, etc.)
+  const allMessages = [...messages, ...voice.voiceMessages];
+
   return (
     <div className="h-screen flex flex-col bg-gray-950 text-gray-100">
       <SessionHeader status={status} onReset={resetSession} />
       <ChatWindow
-        messages={messages}
+        messages={allMessages}
         activeToolCall={effectiveToolCall}
         status={status}
         onSendSuggestion={sendMessage}
