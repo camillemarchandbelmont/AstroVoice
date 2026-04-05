@@ -9,13 +9,18 @@
  */
 
 import { useState, useCallback, useRef, type KeyboardEvent } from "react";
+import VoiceButton from "./VoiceButton";
+import type { VoiceStatus } from "../types";
 
 interface ChatInputProps {
   onSend: (message: string) => void;
   disabled: boolean;
+  voiceStatus: VoiceStatus;
+  onVoiceStart: () => void;
+  onVoiceStop: () => void;
 }
 
-export default function ChatInput({ onSend, disabled }: ChatInputProps) {
+export default function ChatInput({ onSend, disabled, voiceStatus, onVoiceStart, onVoiceStop }: ChatInputProps) {
   const [input, setInput] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -43,6 +48,7 @@ export default function ChatInput({ onSend, disabled }: ChatInputProps) {
   return (
     <div className="border-t border-gray-800 bg-gray-900/95 backdrop-blur-sm p-4">
       <div className="flex gap-3 max-w-3xl mx-auto items-end">
+        <VoiceButton status={voiceStatus} onStart={onVoiceStart} onStop={onVoiceStop} />
         <textarea
           ref={textareaRef}
           value={input}
