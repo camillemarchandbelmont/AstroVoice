@@ -1,0 +1,49 @@
+[project]
+name = "astrovoice-backend"
+version = "0.1.0"
+description = "AstroVoice - Agent vocal multidisciplinaire (Phase 0 Chat MVP)"
+requires-python = ">=3.12"
+dependencies = [
+    "ag-ui-strands>=0.1.2",
+    "strands-agents>=1.33.0",
+    "strands-agents[bidi]>=0.1",
+    "strands-agents-tools>=0.3.0",
+    "boto3>=1.38",
+    "uvicorn>=0.34",
+    "fastapi>=0.115",
+    "python-dotenv>=1.1",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "faiss-cpu>=1.9",
+    "sentence-transformers>=5.0",
+    "pyyaml>=6.0",
+    "pyswisseph>=2.10",
+    "geopy>=2.4",
+    "timezonefinder>=6.5",
+    "fastmcp>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.backends"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "network: tests requiring network access (geocoding, etc.)",
+    "integration: tests requiring running backend + Bedrock credentials",
+    "slow: tests that take >30s (Bedrock round-trips)",
+]
+# Default: skip network/integration/slow tests
+addopts = "-m 'not network and not integration and not slow' -v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
