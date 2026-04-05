@@ -1,0 +1,189 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: 🔮
+        - generic [ref=e8]:
+          - heading "ASTRA" [level=1] [ref=e9]
+          - text: Astrologie · Tarot
+      - generic [ref=e10]:
+        - generic [ref=e14]: ASTRA répond...
+        - button "Nouvelle session" [ref=e15]
+  - generic [ref=e17]:
+    - generic [ref=e41]:
+      - paragraph [ref=e43]: Tire moi 3 cartes tirage general
+      - generic [ref=e45]: 👤
+    - generic [ref=e47]:
+      - generic [ref=e49]: ✨
+      - paragraph [ref=e52]: Je vais d'abord vérifier si je te connais déjà, puis je procède au tirage ! 🃏
+    - generic [ref=e54]:
+      - generic [ref=e56]: ✨
+      - generic [ref=e57]:
+        - generic [ref=e58]:
+          - generic [ref=e60]:
+            - generic [ref=e61]: ✦
+            - heading "Tirage en trois cartes" [level=3] [ref=e62]
+            - generic [ref=e63]: ✦
+          - generic [ref=e65]:
+            - generic [ref=e66]:
+              - generic [ref=e67]: Passé
+              - generic [ref=e69] [cursor=pointer]:
+                - generic [ref=e72]:
+                  - generic [ref=e75]:
+                    - generic [ref=e76]: ✦
+                    - generic [ref=e77]: AstroVoice
+                  - generic [ref=e78]: ✦
+                  - generic [ref=e79]: ✦
+                  - generic [ref=e80]: ✦
+                  - generic [ref=e81]: ✦
+                - generic [ref=e84]:
+                  - img "Reine de Coupe" [ref=e86]
+                  - generic [ref=e88]: Reine de Coupe
+              - generic [ref=e90]: compassion · intuition · guérison émotionnelle
+            - generic [ref=e91]:
+              - generic [ref=e92]: Présent
+              - generic [ref=e94] [cursor=pointer]:
+                - generic [ref=e97]:
+                  - generic [ref=e100]:
+                    - generic [ref=e101]: ✦
+                    - generic [ref=e102]: AstroVoice
+                  - generic [ref=e103]: ✦
+                  - generic [ref=e104]: ✦
+                  - generic [ref=e105]: ✦
+                  - generic [ref=e106]: ✦
+                - generic [ref=e109]:
+                  - img "7 d'Épée" [ref=e111]
+                  - generic [ref=e113]: 7 d'Épée
+                  - generic [ref=e114]: Renversée
+              - generic [ref=e116]: confession · honnêteté · être découvert
+            - generic [ref=e117]:
+              - generic [ref=e118]: Futur
+              - generic [ref=e120] [cursor=pointer]:
+                - generic [ref=e123]:
+                  - generic [ref=e126]:
+                    - generic [ref=e127]: ✦
+                    - generic [ref=e128]: AstroVoice
+                  - generic [ref=e129]: ✦
+                  - generic [ref=e130]: ✦
+                  - generic [ref=e131]: ✦
+                  - generic [ref=e132]: ✦
+                - generic [ref=e135]:
+                  - img "10 de Coupe" [ref=e137]
+                  - generic [ref=e139]: 10 de Coupe
+                  - generic [ref=e140]: Renversée
+              - generic [ref=e142]: famille brisée · conflit familial · dysharmonie
+          - generic [ref=e144]:
+            - generic [ref=e145]: 0 Arcanes Majeurs · 3 Mineurs · 2/3 renversées
+            - generic [ref=e146]: compassion · intuition · guérison émotionnelle · confession · honnêteté
+        - paragraph [ref=e148]: Je me souviens de toi ! 😊 Tes cartes sont tirées, laisse-moi enrichir l'interprétation.
+    - generic [ref=e150]:
+      - generic [ref=e152]: ✨
+      - generic [ref=e154]:
+        - paragraph [ref=e155]: Voici ton tirage ! ✨
+        - separator [ref=e156]
+        - heading "🃏 Tirage en 3 cartes — Passé / Présent / Futur" [level=1] [ref=e157]
+        - table [ref=e158]:
+          - rowgroup [ref=e159]:
+            - row "Position Carte Orientation" [ref=e160]:
+              - columnheader "Position" [ref=e161]
+              - columnheader "Carte" [ref=e162]
+              - columnheader "Orientation" [ref=e163]
+          - rowgroup [ref=e164]:
+            - row "🕰️ Passé Reine de Coupe ↑ Droite" [ref=e165]:
+              - cell "🕰️ Passé" [ref=e166]:
+                - text: 🕰️
+                - strong [ref=e167]: Passé
+              - cell "Reine de Coupe" [ref=e168]
+              - cell "↑ Droite" [ref=e169]
+            - row "⚡ Présent 7 d'Épée ↓ Renversée" [ref=e170]:
+              - cell "⚡ Présent" [ref=e171]:
+                - text: ⚡
+                - strong [ref=e172]: Présent
+              - cell "7 d'Épée" [ref=e173]
+              - cell "↓ Renversée" [ref=e174]
+            - row "🔮 Futur 10 de Coupe ↓ Renversée" [ref=e175]:
+              - cell "🔮 Futur" [ref=e176]:
+                - text: 🔮
+                - strong [ref=e177]: Futur
+              - cell "10 de Coupe" [ref=e178]
+              - cell "↓ Renversée" [ref=e179]
+        - paragraph [ref=e180]:
+          - emphasis [ref=e181]: "Deck : Tarot de Marseille • Uniquement des Arcanes Mineurs • 2 cartes renversées sur 3"
+        - separator [ref=e182]
+        - heading "🕰️ Passé — Reine de Coupe (droite)" [level=2] [ref=e183]:
+          - text: 🕰️ Passé —
+          - strong [ref=e184]: Reine de Coupe (droite)
+        - paragraph [ref=e185]:
+          - text: La Reine de Coupe en position passée nous parle d'une période récente marquée par
+          - strong [ref=e186]: la compassion, l'intuition et la bienveillance
+          - text: . Tu as traversé un moment où tu étais très connecté(e) à tes émotions et à celles des autres — peut-être un rôle de soutien que tu as tenu, ou une phase où tu as fait preuve d'une grande empathie.
+        - paragraph [ref=e187]:
+          - text: Cette carte montre que tu as puisé dans ta
+          - strong [ref=e188]: sagesse intérieure
+          - text: "et ta réceptivité pour naviguer une situation émotionnelle. C'est une belle fondation : tu es parti(e) d'un lieu de douceur et de profondeur émotionnelle."
+        - paragraph [ref=e189]:
+          - strong [ref=e190]: 🔑 Ce qu'il faut retenir
+          - text: ": tu as su écouter avec le cœur. Cette qualité est un atout précieux."
+        - separator [ref=e191]
+        - heading "⚡ Présent — 7 d'Épée (renversée)" [level=2] [ref=e192]:
+          - text: ⚡ Présent —
+          - strong [ref=e193]: 7 d'Épée (renversée)
+        - paragraph [ref=e194]:
+          - text: Voilà une carte très intéressante en position renversée. Le 7 d'Épée à l'endroit parle habituellement de ruse et de stratégie parfois douteuse.
+          - strong [ref=e195]: Renversé, il bascule vers la confession, l'honnêteté et la transparence.
+        - paragraph [ref=e196]:
+          - text: Concrètement, ce que les cartes me disent, c'est qu'en ce moment tu es dans un processus où
+          - strong [ref=e197]: quelque chose de caché cherche à sortir
+          - text: ". Il peut s'agir :"
+        - list [ref=e198]:
+          - listitem [ref=e199]: D'une vérité que tu as besoin d'exprimer
+          - listitem [ref=e200]: D'un remords ou d'un secret qui pèse et qui veut être libéré
+          - listitem [ref=e201]:
+            - text: D'une situation où tu choisis enfin la voie de la
+            - strong [ref=e202]: sincérité
+            - text: plutôt que l'évitement
+        - paragraph [ref=e203]:
+          - text: C'est un moment charnière. La carte t'invite à
+          - strong [ref=e204]: lâcher les masques et les stratégies
+          - text: pour embrasser l'authenticité. Ça peut être inconfortable, mais c'est profondément libérateur.
+        - paragraph [ref=e205]:
+          - strong [ref=e206]: 🔑 Ce qu'il faut retenir
+          - text: ": l'honnêteté — envers toi-même et envers les autres — est ta clé en ce moment."
+        - separator [ref=e207]
+        - heading "🔮 Futur — 10 de Coupe (renversée)" [level=2] [ref=e208]:
+          - text: 🔮 Futur —
+          - strong [ref=e209]: 10 de Coupe (renversée)
+        - paragraph [ref=e210]:
+          - text: Le 10 de Coupe est normalement la carte du
+          - strong [ref=e211]: bonheur familial total
+          - text: ", de l'harmonie sous l'arc-en-ciel. Renversée, elle signale des"
+          - strong [ref=e212]: tensions possibles dans ta sphère affective ou familiale
+          - text: ": un idéal qui ne correspond pas tout à fait à la réalité, un éloignement émotionnel, ou un décalage entre ce que tu espères et ce qui se vit."
+        - paragraph [ref=e213]:
+          - text: ⚠️
+          - strong [ref=e214]: Mais attention
+          - text: ", ce n'est pas une fatalité — c'est un"
+          - strong [ref=e215]: avertissement bienveillant
+          - text: ". Cette carte te dit :"
+          - emphasis [ref=e216]: "\"Si tu continues à éviter certaines vérités (lien direct avec le 7 d'Épée), l'harmonie que tu cherches dans tes relations risque de s'éloigner.\""
+        - paragraph [ref=e217]:
+          - text: À l'inverse, si tu empruntes le chemin de la transparence que le présent te propose, tu peux
+          - strong [ref=e218]: redresser la trajectoire
+          - text: et reconstruire cette harmonie sur des bases plus solides et plus authentiques.
+        - paragraph [ref=e219]:
+          - strong [ref=e220]: 🔑 Ce qu'il faut retenir
+          - text: ": le bonheur relationnel passe par des fondations honnêtes, pas par un idéal de façade."
+        - separator [ref=e221]
+        - heading "🌊 Synthèse globale" [level=2] [ref=e222]
+        - paragraph [ref=e223]:
+          - text: Ce tirage est
+          - strong [ref=e224]: très émotionnel
+          - text: — dominé par l'élément
+          - strong [ref=e225]: Eau (Coupes)
+          - text: avec une touche d
+  - generic [ref=e32]:
+    - generic [ref=e33]:
+      - textbox "Posez votre question à ASTRA..." [disabled] [ref=e34]
+      - button "Envoyer" [disabled] [ref=e35]:
+        - img [ref=e36]
+    - paragraph [ref=e38]: Entrée pour envoyer · Shift+Entrée pour un retour à la ligne

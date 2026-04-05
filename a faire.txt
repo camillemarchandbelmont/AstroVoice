@@ -1,0 +1,6 @@
+get_compatibility (libraire python existante ? / Intégrer dans un MCP et voir si on peut mettre MCPApps ou agui)
+get_weekly_transits (libraire python existante ? / Intégrer dans un MCP et voir si on peut mettre MCPApps ou agui)
+memory_store.py
+Nœuds lunaires + Chiron (libraire python existante ? / Intégrer dans un MCP et voir si on peut mettre MCPApps ou agui)
+Part de Fortune (libraire python existante ? / Intégrer dans un MCP et voir si on peut mettre MCPApps ou agui)
+56 arcanes mineurs (libraire python existante ? / Intégrer dans un MCP et voir si on peut mettre MCPApps ou agui)

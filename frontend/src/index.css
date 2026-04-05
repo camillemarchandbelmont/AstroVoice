@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+/* Smooth scrollbar for Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4b5563 transparent;
+}
+
+/* Auto-grow textarea */
+textarea {
+  field-sizing: content;
+  min-height: 44px;
+  max-height: 200px;
+}
+
+/* Pulse animation for tool calling */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.1), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Typing dots animation */
+@keyframes typing-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.typing-dot {
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+/* Fade-in animation for messages */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.3s ease-out;
+}
+
+/* Simple fade-in (used by tarot reveals) */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+/* Tarot card ambient glow pulse */
+@keyframes card-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.card-glow {
+  animation: card-glow 3s ease-in-out infinite;
+}
+
+/* Prose overrides for dark mode markdown */
+.prose-astro h1, .prose-astro h2, .prose-astro h3, .prose-astro h4 {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.prose-astro h2 { font-size: 1.1em; margin-top: 1em; margin-bottom: 0.5em; }
+.prose-astro h3 { font-size: 1em; margin-top: 0.8em; margin-bottom: 0.4em; }
+.prose-astro p { margin-top: 0.4em; margin-bottom: 0.4em; }
+.prose-astro ul, .prose-astro ol { margin-top: 0.3em; margin-bottom: 0.3em; padding-left: 1.5em; }
+.prose-astro li { margin-top: 0.1em; margin-bottom: 0.1em; }
+.prose-astro strong { color: #c4b5fd; }
+.prose-astro em { color: #a5b4fc; }
+.prose-astro blockquote {
+  border-left: 3px solid #7c3aed;
+  padding-left: 1em;
+  color: #9ca3af;
+  font-style: italic;
+}
+.prose-astro code {
+  background: #1f2937;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.85em;
+  color: #c4b5fd;
+}
+.prose-astro pre {
+  background: #111827;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+.prose-astro pre code {
+  background: none;
+  padding: 0;
+}
+.prose-astro hr {
+  border-color: #374151;
+  margin: 1em 0;
+}

@@ -1,0 +1,24 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: 🔮
+        - generic [ref=e8]:
+          - heading "ASTRA" [level=1] [ref=e9]
+          - text: Astrologie · Tarot
+      - generic [ref=e10]:
+        - generic [ref=e14]: ASTRA répond...
+        - button "Nouvelle session" [ref=e15]
+  - generic [ref=e17]:
+    - generic [ref=e41]:
+      - paragraph [ref=e43]: Tire moi 3 cartes tirage general
+      - generic [ref=e45]: 👤
+    - generic [ref=e47]:
+      - generic [ref=e49]: ✨
+      - paragraph [ref=e52]: Je vais d'abord vérifier si je te connais déjà, puis je procède au tirage ! 🃏
+  - generic [ref=e32]:
+    - generic [ref=e33]:
+      - textbox "Posez votre question à ASTRA..." [disabled] [ref=e34]
+      - button "Envoyer" [disabled] [ref=e35]:
+        - img [ref=e36]
+    - paragraph [ref=e38]: Entrée pour envoyer · Shift+Entrée pour un retour à la ligne

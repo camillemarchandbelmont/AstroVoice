@@ -1,0 +1,22 @@
+{
+	"mcpServers": {
+		"context7": {
+			"type": "streamable-http",
+			"url": "https://mcp.context7.com/mcp",
+			"alwaysAllow": [
+				"resolve-library-id",
+				"query-docs"
+			]
+		},
+		"aws-mcp": {
+			"command": "uvx",
+			"timeout": 100000,
+			"transport": "stdio",
+			"args": [
+				"mcp-proxy-for-aws@latest",
+				"https://aws-mcp.us-east-1.api.aws/mcp",
+				"--metadata", "AWS_REGION=us-west-2"
+			]
+		}
+	}
+}

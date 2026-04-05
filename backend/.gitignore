@@ -1,0 +1,37 @@
+# AstroVoice Backend
+
+## Variables d'environnement
+*.env
+!.env.example
+
+## Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+## Virtual environment
+.venv/
+venv/
+ENV/
+
+## IDE
+.vscode/
+.idea/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Data
+*.db
+*.sqlite
+
+## Knowledge Base index (rebuilt with: python -m app.knowledge.indexer)
+app/knowledge/index/
+
+## Memory data (SQLite)
+app/memory/data/

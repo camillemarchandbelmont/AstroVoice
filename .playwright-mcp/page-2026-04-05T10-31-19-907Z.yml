@@ -1,0 +1,34 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: 🔮
+        - generic [ref=e8]:
+          - heading "ASTRA" [level=1] [ref=e9]
+          - text: Astrologie · Tarot
+      - generic [ref=e10]:
+        - generic [ref=e14]: Prêt
+        - button "Nouvelle session" [ref=e15]
+  - generic [ref=e18]:
+    - generic [ref=e19]: ✨🔮
+    - heading "Bienvenue chez ASTRA" [level=2] [ref=e20]
+    - paragraph [ref=e21]:
+      - text: Je suis votre guide en
+      - strong [ref=e22]: astrologie
+      - text: et
+      - strong [ref=e23]: tarot
+      - text: . Posez-moi une question ou choisissez une consultation ci-dessous.
+    - paragraph [ref=e24]: Consultations en français · Tirages sécurisés · Interprétations personnalisées
+    - generic [ref=e25]:
+      - button "🌟 Calcule mon thème natal" [ref=e26] [cursor=pointer]
+      - button "🃏 Tire-moi les cartes" [ref=e27] [cursor=pointer]
+      - button "♈ Mon horoscope de la semaine" [ref=e28] [cursor=pointer]
+      - button "💕 Tirage amour" [ref=e29] [cursor=pointer]
+      - button "💼 Guidance carrière" [ref=e30] [cursor=pointer]
+      - button "🔮 Que me réserve l'avenir ?" [ref=e31] [cursor=pointer]
+  - generic [ref=e32]:
+    - generic [ref=e33]:
+      - textbox "Posez votre question à ASTRA..." [ref=e34]
+      - button "Envoyer" [disabled] [ref=e35]:
+        - img [ref=e36]
+    - paragraph [ref=e38]: Entrée pour envoyer · Shift+Entrée pour un retour à la ligne
