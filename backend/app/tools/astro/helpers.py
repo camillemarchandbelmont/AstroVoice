@@ -5,8 +5,10 @@ Uses the Swiss Ephemeris via the swisseph Python binding for arc-second precisio
 Placidus house system, lunar nodes, and Chiron.
 """
 
+import logging
 import math
 import os
+import shutil
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -21,10 +23,47 @@ import swisseph as swe
 from geopy.geocoders import Nominatim
 from timezonefinder import TimezoneFinder
 
-# Point swisseph to the ephemeris data directory (needed for Chiron)
+logger = logging.getLogger(__name__)
+
+# Point swisseph to the ephemeris data directory
 # Use forward slashes — swisseph C library can fail with Windows backslashes
 _EPHE_PATH = Path(__file__).resolve().parent.parent.parent.parent / "ephe"
 swe.set_ephe_path(str(_EPHE_PATH).replace("\\", "/"))
+
+# ── Thread-safety fix for Chiron ephemeris files ─────────────────────────────
+# swe.set_ephe_path() stores the path in a C global that can be lost or reset
+# in certain thread/process configurations (uvicorn workers, Strands SDK worker
+# threads).  Chiron (unlike the main planets) has no Moshier analytical fallback
+# and REQUIRES the seas_18.se1 file from the Swiss Ephemeris data set.
+#
+# Belt-and-suspenders: copy the .se1 file to the compiled-in default search path
+# (\sweph\ephe\ on Windows, resolved relative to the current drive root) so that
+# even if set_ephe_path is lost, swe.calc_ut can still locate the file.
+_CHIRON_SE1 = "seas_18.se1"
+_SRC_SE1 = _EPHE_PATH / _CHIRON_SE1
+
+def _ensure_chiron_on_default_path() -> None:
+    """Copy seas_18.se1 to the swisseph compiled-in default path as a fallback."""
+    if not _SRC_SE1.exists():
+        return
+    # swe.EPHE_PATH is the compiled-in default, e.g. "\\sweph\\ephe\\"
+    # On Windows this is relative to the current drive root.
+    default_dir = Path(swe.EPHE_PATH)
+    if not default_dir.is_absolute():
+        # Resolve relative to the drive of the source file
+        drive = Path(_SRC_SE1.anchor)
+        default_dir = drive / str(default_dir).lstrip("/\\")
+    dest = default_dir / _CHIRON_SE1
+    if dest.exists():
+        return
+    try:
+        default_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(str(_SRC_SE1), str(dest))
+        logger.info("Copied %s to default swisseph path %s", _CHIRON_SE1, default_dir)
+    except OSError as exc:
+        logger.warning("Could not copy %s to %s: %s", _CHIRON_SE1, default_dir, exc)
+
+_ensure_chiron_on_default_path()
 
 # ── Zodiac Signs ──────────────────────────────────────────────────────────────
 
@@ -56,11 +95,12 @@ PLANETS = {
     "Neptune": swe.NEPTUNE,
     "Pluton": swe.PLUTO,
     "Nœud Nord": swe.MEAN_NODE,
-    # Chiron requires .se1 ephemeris files which fail in Strands worker threads
-    # (swisseph set_ephe_path is not thread-safe). Re-enable when migrating to
-    # a process-level ephe path solution.
-    # "Chiron": swe.CHIRON,
+    "Chiron": swe.CHIRON,
 }
+
+# Chiron (and other asteroid bodies) require .se1 ephemeris files —
+# they have no Moshier analytical fallback.  Use FLG_SWIEPH for these.
+_FILE_BASED_BODIES = frozenset({swe.CHIRON})
 
 # ── Aspect Definitions ────────────────────────────────────────────────────────
 
@@ -168,15 +208,26 @@ def compute_planet_positions(dt: datetime, lat: float, lon: float) -> dict:
         Dict mapping planet names to their position data.
     """
     # Re-set ephemeris path each call (thread-safety: Strands runs tools in worker threads)
-    swe.set_ephe_path(str(_EPHE_PATH).replace("\\", "/"))
+    _ephe_str = str(_EPHE_PATH).replace("\\", "/")
+    swe.set_ephe_path(_ephe_str)
 
     jd = swe.julday(dt.year, dt.month, dt.day,
                      dt.hour + dt.minute / 60 + dt.second / 3600)
 
     positions = {}
     for name, planet_id in PLANETS.items():
-        flags = swe.FLG_MOSEPH | swe.FLG_SPEED
-        result, _ret_flags = swe.calc_ut(jd, planet_id, flags)
+        # Chiron has no Moshier analytical model — it needs the .se1 file,
+        # so we must use FLG_SWIEPH.  Other planets use FLG_MOSEPH (no file I/O).
+        if planet_id in _FILE_BASED_BODIES:
+            flags = swe.FLG_SWIEPH | swe.FLG_SPEED
+        else:
+            flags = swe.FLG_MOSEPH | swe.FLG_SPEED
+        try:
+            result, _ret_flags = swe.calc_ut(jd, planet_id, flags)
+        except swe.Error:
+            # Last resort: re-set the path and retry once
+            swe.set_ephe_path(_ephe_str)
+            result, _ret_flags = swe.calc_ut(jd, planet_id, flags)
         lon_deg = result[0]   # ecliptic longitude
         speed = result[3]     # longitude speed (deg/day)
 
@@ -218,7 +269,7 @@ def compute_houses(dt: datetime, lat: float, lon: float) -> dict:
 
     jd = swe.julday(dt.year, dt.month, dt.day,
                      dt.hour + dt.minute / 60 + dt.second / 3600)
-    cusps, ascmc = swe.houses(jd, lat, lon, b'P')  # Placidus
+    cusps, ascmc = swe.houses(jd, lat, lon, b"P")  # Placidus
 
     asc_deg = ascmc[0]
     mc_deg = ascmc[1]

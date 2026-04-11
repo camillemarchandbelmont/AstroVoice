@@ -90,6 +90,10 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
             {natalChartData && <NatalChartCard data={natalChartData} />}
             {transitsData && <TransitsCard data={transitsData} />}
             {compatibilityData && <CompatibilityCard data={compatibilityData} />}
+            {/* Separator when both a visual card and text are present */}
+            {(tarotData || horoscopeData || natalChartData || transitsData || compatibilityData) && message.content && (
+              <hr className="my-3 border-gray-600/50" />
+            )}
             {message.content && (
               <div className="text-sm leading-relaxed prose-astro prose prose-invert prose-sm max-w-none prose-table:border-collapse prose-th:border prose-th:border-gray-600 prose-th:px-3 prose-th:py-1.5 prose-th:bg-gray-700/50 prose-th:text-left prose-td:border prose-td:border-gray-600 prose-td:px-3 prose-td:py-1.5">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>

@@ -136,18 +136,12 @@ export function useAstroAgent(): UseAstroAgentReturn {
                   const msgId =
                     (event.messageId as string) || uuidv4();
 
-                  // Check if we should append to existing assistant message or create new one
-                  // If we already have a message accumulating, finalize it first
-                  if (currentAssistantId && currentContent) {
-                    // Previous message segment is done, keep it as-is
-                  }
-
                   currentAssistantId = msgId;
                   currentContent = "";
 
-                  // Attach pending tool data (e.g., tarot) to this message
-                  const toolDataForMsg = pendingToolData;
-                  if (pendingToolData) pendingToolData = null;
+                  // Don't attach pendingToolData here — wait until
+                  // TEXT_MESSAGE_CONTENT arrives so the visual and
+                  // interpretation text share the same bubble.
 
                   setMessages((prev) => {
                     // Don't add if a message with this ID already exists
@@ -159,7 +153,6 @@ export function useAstroAgent(): UseAstroAgentReturn {
                         role: "assistant",
                         content: "",
                         timestamp: Date.now(),
-                        ...(toolDataForMsg ? { toolData: toolDataForMsg } : {}),
                       },
                     ];
                   });
@@ -172,10 +165,22 @@ export function useAstroAgent(): UseAstroAgentReturn {
                   currentContent += delta;
                   const updatedContent = currentContent;
                   const targetId = currentAssistantId;
+
+                  // If there is pending visual tool data, attach it now so
+                  // the visual card and the interpretation text share one bubble.
+                  const toolDataToAttach = pendingToolData;
+                  if (pendingToolData) pendingToolData = null;
+
                   setMessages((prev) =>
                     prev.map((msg) =>
                       msg.id === targetId
-                        ? { ...msg, content: updatedContent }
+                        ? {
+                            ...msg,
+                            content: updatedContent,
+                            ...(toolDataToAttach && !msg.toolData
+                              ? { toolData: toolDataToAttach }
+                              : {}),
+                          }
                         : msg
                     )
                   );
@@ -236,6 +241,27 @@ export function useAstroAgent(): UseAstroAgentReturn {
                 }
 
                 case "RUN_FINISHED":
+                  // If tool data was never consumed (no text followed the tool),
+                  // attach it to the last assistant message so it still renders.
+                  if (pendingToolData) {
+                    const remainingData = pendingToolData;
+                    pendingToolData = null;
+                    setMessages((prev) => {
+                      // Find the last assistant message without toolData
+                      const idx = [...prev]
+                        .reverse()
+                        .findIndex(
+                          (m) => m.role === "assistant" && !m.toolData
+                        );
+                      if (idx === -1) return prev;
+                      const realIdx = prev.length - 1 - idx;
+                      return prev.map((m, i) =>
+                        i === realIdx
+                          ? { ...m, toolData: remainingData }
+                          : m
+                      );
+                    });
+                  }
                   setStatus("finished");
                   setActiveToolCall(null);
                   break;
