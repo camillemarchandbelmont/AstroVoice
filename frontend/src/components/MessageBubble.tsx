@@ -10,6 +10,8 @@ import remarkGfm from "remark-gfm";
 import type { ChatMessage } from "../types";
 import { TarotSpread } from "./tarot";
 import type { TarotSpreadData } from "./tarot";
+import { HoroscopeCard, NatalChartCard, TransitsCard, CompatibilityCard } from "./astro";
+import type { HoroscopeData, NatalChartData, TransitsData, CompatibilityData } from "./astro";
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -33,8 +35,32 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
         })
       : null;
 
+  // Extract horoscope data if present
+  const horoscopeData: HoroscopeData | null =
+    !isUser && message.toolData?.type === "horoscope"
+      ? (message.toolData as unknown as HoroscopeData)
+      : null;
+
+  // Extract natal chart data if present
+  const natalChartData: NatalChartData | null =
+    !isUser && message.toolData?.type === "natal_chart"
+      ? (message.toolData as unknown as NatalChartData)
+      : null;
+
+  // Extract transits data if present
+  const transitsData: TransitsData | null =
+    !isUser && message.toolData?.type === "transits"
+      ? (message.toolData as unknown as TransitsData)
+      : null;
+
+  // Extract compatibility data if present
+  const compatibilityData: CompatibilityData | null =
+    !isUser && message.toolData?.type === "compatibility"
+      ? (message.toolData as unknown as CompatibilityData)
+      : null;
+
   // Don't render empty assistant messages (placeholder during streaming)
-  if (!isUser && !message.content && !tarotData) return null;
+  if (!isUser && !message.content && !tarotData && !horoscopeData && !natalChartData && !transitsData && !compatibilityData) return null;
 
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"} mb-4 gap-2`}>
@@ -58,8 +84,12 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
           <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
         ) : (
           <>
-            {/* Render tarot spread if tool data is attached */}
+            {/* Render visual tool results */}
             {tarotData && <TarotSpread data={tarotData} />}
+            {horoscopeData && <HoroscopeCard data={horoscopeData} />}
+            {natalChartData && <NatalChartCard data={natalChartData} />}
+            {transitsData && <TransitsCard data={transitsData} />}
+            {compatibilityData && <CompatibilityCard data={compatibilityData} />}
             {message.content && (
               <div className="text-sm leading-relaxed prose-astro prose prose-invert prose-sm max-w-none prose-table:border-collapse prose-th:border prose-th:border-gray-600 prose-th:px-3 prose-th:py-1.5 prose-th:bg-gray-700/50 prose-th:text-left prose-td:border prose-td:border-gray-600 prose-td:px-3 prose-td:py-1.5">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>

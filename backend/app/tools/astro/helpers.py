@@ -6,18 +6,25 @@ Placidus house system, lunar nodes, and Chiron.
 """
 
 import math
+import os
 from datetime import datetime, timezone
 from typing import Optional
 
 from pathlib import Path
+
+# Must set SE_EPHE_PATH env var BEFORE importing swisseph
+# (swisseph reads this at C library init, which happens at import time)
+_EPHE_DIR = Path(__file__).resolve().parent.parent.parent.parent / "ephe"
+os.environ["SE_EPHE_PATH"] = str(_EPHE_DIR).replace("\\", "/")
 
 import swisseph as swe
 from geopy.geocoders import Nominatim
 from timezonefinder import TimezoneFinder
 
 # Point swisseph to the ephemeris data directory (needed for Chiron)
+# Use forward slashes — swisseph C library can fail with Windows backslashes
 _EPHE_PATH = Path(__file__).resolve().parent.parent.parent.parent / "ephe"
-swe.set_ephe_path(str(_EPHE_PATH))
+swe.set_ephe_path(str(_EPHE_PATH).replace("\\", "/"))
 
 # ── Zodiac Signs ──────────────────────────────────────────────────────────────
 
@@ -49,7 +56,10 @@ PLANETS = {
     "Neptune": swe.NEPTUNE,
     "Pluton": swe.PLUTO,
     "Nœud Nord": swe.MEAN_NODE,
-    "Chiron": swe.CHIRON,
+    # Chiron requires .se1 ephemeris files which fail in Strands worker threads
+    # (swisseph set_ephe_path is not thread-safe). Re-enable when migrating to
+    # a process-level ephe path solution.
+    # "Chiron": swe.CHIRON,
 }
 
 # ── Aspect Definitions ────────────────────────────────────────────────────────
@@ -157,6 +167,9 @@ def compute_planet_positions(dt: datetime, lat: float, lon: float) -> dict:
     Returns:
         Dict mapping planet names to their position data.
     """
+    # Re-set ephemeris path each call (thread-safety: Strands runs tools in worker threads)
+    swe.set_ephe_path(str(_EPHE_PATH).replace("\\", "/"))
+
     jd = swe.julday(dt.year, dt.month, dt.day,
                      dt.hour + dt.minute / 60 + dt.second / 3600)
 
@@ -201,6 +214,8 @@ def compute_houses(dt: datetime, lat: float, lon: float) -> dict:
     Returns:
         Dict with ascendant, midheaven, house_system, and house cusps.
     """
+    swe.set_ephe_path(str(_EPHE_PATH).replace("\\", "/"))
+
     jd = swe.julday(dt.year, dt.month, dt.day,
                      dt.hour + dt.minute / 60 + dt.second / 3600)
     cusps, ascmc = swe.houses(jd, lat, lon, b'P')  # Placidus

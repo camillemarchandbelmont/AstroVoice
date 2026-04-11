@@ -43,6 +43,14 @@ def get_horoscope(
     logger.info("get_horoscope called: sign=%s, period=%s", sign, period)
 
     try:
+        # Normalize period (accept French values from SOP)
+        period_aliases = {
+            "jour": "today", "aujourd'hui": "today", "today": "today",
+            "semaine": "week", "cette semaine": "week", "week": "week",
+            "mois": "month", "ce mois": "month", "month": "month",
+        }
+        period = period_aliases.get(period.lower().strip(), period)
+
         # Normalize sign name
         sign_normalized = _normalize_sign(sign)
         if not sign_normalized:

@@ -6,8 +6,14 @@ on Windows when the agent streams emoji/unicode characters.
 
 import os
 import sys
+from pathlib import Path
 
 os.environ["PYTHONUTF8"] = "1"
+
+# Set Swiss Ephemeris data path before any import of swisseph
+# (must be set early — worker threads may not inherit set_ephe_path calls)
+_ephe = Path(__file__).resolve().parent / "ephe"
+os.environ["SE_EPHE_PATH"] = str(_ephe).replace("\\", "/")
 
 for stream in (sys.stdout, sys.stderr):
     if stream and hasattr(stream, "reconfigure"):

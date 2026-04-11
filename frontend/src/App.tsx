@@ -2,6 +2,7 @@
  * App — Root component for AstroVoice chat interface.
  *
  * Dark astro/mystique theme with responsive layout.
+ * Switches between chat mode and split-screen voice mode.
  */
 
 import { useAstroAgent } from "./hooks/useAstroAgent";
@@ -9,7 +10,7 @@ import { useVoiceAgent } from "./hooks/useVoiceAgent";
 import SessionHeader from "./components/SessionHeader";
 import ChatWindow from "./components/ChatWindow";
 import ChatInput from "./components/ChatInput";
-import TranscriptOverlay from "./components/TranscriptOverlay";
+import VoiceLayout from "./components/VoiceLayout";
 
 export default function App() {
   const { messages, status, activeToolCall, sendMessage, resetSession } =
@@ -19,28 +20,38 @@ export default function App() {
   const isDisabled =
     status === "connecting" || status === "streaming" || status === "tool_calling";
 
-  const effectiveToolCall = voice.status !== "idle" ? voice.activeToolCall : activeToolCall;
-
-  // Merge text chat messages with voice tool results (tarot cards, charts, etc.)
-  const allMessages = [...messages, ...voice.voiceMessages];
+  const voiceActive = voice.status !== "idle" && voice.status !== "error";
 
   return (
     <div className="h-screen flex flex-col bg-gray-950 text-gray-100">
-      <SessionHeader status={status} onReset={resetSession} />
-      <ChatWindow
-        messages={allMessages}
-        activeToolCall={effectiveToolCall}
-        status={status}
-        onSendSuggestion={sendMessage}
-      />
-      <TranscriptOverlay status={voice.status} transcript={voice.transcript} transcripts={voice.transcripts} />
-      <ChatInput
-        onSend={sendMessage}
-        disabled={isDisabled}
-        voiceStatus={voice.status}
-        onVoiceStart={voice.startVoice}
-        onVoiceStop={voice.stopVoice}
-      />
+      <SessionHeader status={voiceActive ? "streaming" : status} onReset={resetSession} />
+
+      {voiceActive ? (
+        <VoiceLayout
+          status={voice.status}
+          transcript={voice.transcript}
+          transcripts={voice.transcripts}
+          voiceMessages={voice.voiceMessages}
+          activeToolCall={voice.activeToolCall}
+          onStop={voice.stopVoice}
+        />
+      ) : (
+        <>
+          <ChatWindow
+            messages={messages}
+            activeToolCall={activeToolCall}
+            status={status}
+            onSendSuggestion={sendMessage}
+          />
+          <ChatInput
+            onSend={sendMessage}
+            disabled={isDisabled}
+            voiceStatus={voice.status}
+            onVoiceStart={voice.startVoice}
+            onVoiceStop={voice.stopVoice}
+          />
+        </>
+      )}
     </div>
   );
 }

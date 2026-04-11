@@ -212,16 +212,20 @@ export function useAstroAgent(): UseAstroAgentReturn {
                   break;
 
                 case "TOOL_CALL_RESULT": {
-                  // Capture tool results for rich rendering
-                  // Match by toolCallId → find the tool name from the TOOL_CALL_START event
+                  // Capture tool results for rich visual rendering
                   const resultToolId = (event.toolCallId as string) || "";
                   const toolName = pendingToolName || toolCallNames[resultToolId] || "";
+                  const visualTools = [
+                    "draw_cards", "get_natal_chart", "get_horoscope",
+                    "get_transits", "get_weekly_transits",
+                    "get_compatibility",
+                  ];
 
-                  if (toolName === "draw_cards") {
+                  if (visualTools.includes(toolName)) {
                     try {
                       const resultStr = (event.content as string) || "";
                       const parsed = JSON.parse(resultStr);
-                      if (parsed.tirage && parsed.cards) {
+                      if (!parsed.error) {
                         pendingToolData = parsed;
                       }
                     } catch {
