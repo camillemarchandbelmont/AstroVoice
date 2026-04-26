@@ -649,13 +649,18 @@ class TestSopMemoryIntegration:
 
     def test_sop_has_step1_memory(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "Charger la Mémoire" in SOP_DEFAULT
+        # FR or EN heading
+        assert any(kw in SOP_DEFAULT for kw in [
+            "Charger la Mémoire", "Load Memory", "Load User Memory",
+        ])
         assert "memory_read" in SOP_DEFAULT
 
     def test_sop_has_step6_summary(self):
         from app.agent.sop import SOP_DEFAULT
         assert "Step 6" in SOP_DEFAULT
-        assert "Résumé de Session" in SOP_DEFAULT
+        assert any(kw in SOP_DEFAULT for kw in [
+            "Résumé de Session", "Session Summary", "Persist Session",
+        ])
 
     def test_sop_has_memory_tools_in_table(self):
         from app.agent.sop import SOP_DEFAULT
@@ -678,12 +683,12 @@ class TestSopMemoryIntegration:
         from app.agent.sop import SOP_DEFAULT
         assert 'memory_write(namespace="summary"' in SOP_DEFAULT
 
-    def test_sop_mentions_9_tools(self):
+    def test_sop_mentions_13_tools(self):
         from app.agent.sop import SOP_DEFAULT
         # Count tool rows in the table
         lines = SOP_DEFAULT.split("\n")
         tool_rows = [l for l in lines if l.startswith("| `") and "|" in l[2:]]
-        assert len(tool_rows) == 9
+        assert len(tool_rows) == 13
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -693,9 +698,9 @@ class TestSopMemoryIntegration:
 class TestAgentMemoryIntegration:
     """Test that the agent properly includes memory tools."""
 
-    def test_agent_has_9_tools(self):
+    def test_agent_has_13_tools(self):
         from app.agent.astrovoice_agent import ALL_TOOLS
-        assert len(ALL_TOOLS) == 9
+        assert len(ALL_TOOLS) == 13
 
     def test_agent_has_memory_tools(self):
         from app.agent.astrovoice_agent import MEMORY_TOOLS
@@ -709,7 +714,8 @@ class TestAgentMemoryIntegration:
         expected = [
             "get_natal_chart", "get_transits", "get_weekly_transits",
             "get_horoscope", "get_compatibility",
-            "draw_cards", "kb_search",
+            "draw_cards", "calculate_numerology", "draw_runes", "draw_oracle", "channel_intuitive",
+            "kb_search",
             "memory_read", "memory_write",
         ]
         for name in expected:

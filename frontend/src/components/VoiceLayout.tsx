@@ -7,7 +7,7 @@
 
 import VoiceTranscriptPanel from "./VoiceTranscriptPanel";
 import VoiceAssetsPanel from "./VoiceAssetsPanel";
-import type { Transcript, VoiceStatus, ChatMessage, ActiveToolCall } from "../types";
+import type { Transcript, VoiceStatus, ChatMessage, ActiveToolCall, AppLanguage } from "../types";
 
 interface VoiceLayoutProps {
   status: VoiceStatus;
@@ -15,6 +15,8 @@ interface VoiceLayoutProps {
   transcripts: Transcript[];
   voiceMessages: ChatMessage[];
   activeToolCall: ActiveToolCall | null;
+  sessionTimeLeft: number | null;
+  language: AppLanguage;
   onStop: () => void;
 }
 
@@ -24,6 +26,8 @@ export default function VoiceLayout({
   transcripts,
   voiceMessages,
   activeToolCall,
+  sessionTimeLeft,
+  language,
   onStop,
 }: VoiceLayoutProps) {
   return (
@@ -34,6 +38,8 @@ export default function VoiceLayout({
           status={status}
           transcript={transcript}
           transcripts={transcripts}
+          sessionTimeLeft={sessionTimeLeft}
+          language={language}
           onStop={onStop}
         />
       </div>

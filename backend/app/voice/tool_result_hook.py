@@ -18,8 +18,11 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 # Tools whose results should be forwarded to the browser for visual rendering
-VISUAL_TOOLS = {"draw_cards", "get_natal_chart", "get_transits", "get_weekly_transits",
-                "get_horoscope", "get_compatibility"}
+VISUAL_TOOLS = {
+    "draw_cards", "get_natal_chart", "get_transits", "get_weekly_transits",
+    "get_horoscope", "get_compatibility",
+    "calculate_numerology", "draw_runes", "draw_oracle", "channel_intuitive",
+}
 
 
 def patch_tools_for_voice(tools: list, result_queue: queue.Queue) -> list:

@@ -16,6 +16,7 @@ const STATUS_RING: Record<VoiceStatus, string> = {
   listening: "border-green-500 voice-pulse",
   speaking: "border-amber-400 voice-pulse",
   tool_calling: "border-indigo-400 animate-pulse",
+  rotating: "border-yellow-400 animate-pulse",
   error: "border-red-500",
 };
 
@@ -46,6 +47,11 @@ export default function VoiceButton({ status, onStart, onStop }: VoiceButtonProp
             />
           ))}
         </div>
+      ) : status === "rotating" ? (
+        <svg className="w-5 h-5 text-yellow-400 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
       ) : active ? (
         <svg className="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 24 24">
           <rect x="6" y="6" width="12" height="12" rx="2" />

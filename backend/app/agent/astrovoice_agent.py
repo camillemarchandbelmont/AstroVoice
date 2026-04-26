@@ -3,7 +3,7 @@
 This module creates the core Strands Agent that will be wrapped by ag-ui-strands
 for AG-UI protocol compatibility. The agent uses Claude Opus via Amazon Bedrock.
 
-Phase 0.7: SOP + KB + Memory 3 niveaux (SQLite).
+Phase 1 / Priorité 1: All 13 tools (5 astro + 5 voyance + 1 KB + 2 memory).
 """
 
 import logging
@@ -13,7 +13,7 @@ from strands.models.bedrock import BedrockModel
 
 from app.config import settings
 from app.tools.astro import get_natal_chart, get_transits, get_weekly_transits, get_horoscope, get_compatibility
-from app.tools.voyance import draw_cards
+from app.tools.voyance import draw_cards, calculate_numerology, draw_runes, draw_oracle, channel_intuitive
 from app.knowledge import kb_search
 from app.memory import memory_read, memory_write
 from app.agent.sop import build_system_prompt, SOP_DEFAULT
@@ -21,12 +21,12 @@ from app.agent.personas import ALL_PERSONAS, DEFAULT_PERSONA, Persona
 
 logger = logging.getLogger(__name__)
 
-# Liste des outils Strands à fournir à l'agent
+# Tool groups
 ASTRO_TOOLS = [get_natal_chart, get_transits, get_weekly_transits, get_horoscope, get_compatibility]
-TAROT_TOOLS = [draw_cards]
+VOYANCE_TOOLS = [draw_cards, calculate_numerology, draw_runes, draw_oracle, channel_intuitive]
 KB_TOOLS = [kb_search]
 MEMORY_TOOLS = [memory_read, memory_write]
-ALL_TOOLS = ASTRO_TOOLS + TAROT_TOOLS + KB_TOOLS + MEMORY_TOOLS
+ALL_TOOLS = ASTRO_TOOLS + VOYANCE_TOOLS + KB_TOOLS + MEMORY_TOOLS
 
 
 def create_agent(persona_id: str | None = None) -> Agent:

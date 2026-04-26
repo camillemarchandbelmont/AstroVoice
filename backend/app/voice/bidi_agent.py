@@ -19,17 +19,19 @@ logger = logging.getLogger(__name__)
 def create_bidi_agent(
     persona_id: str | None = None,
     tools: list | None = None,
+    user_language: str = "fr",
 ) -> BidiAgent:
     """Create a BidiAgent with Nova Sonic for voice conversations.
 
     Args:
         persona_id: Optional persona identifier.
         tools: Optional tool list override (e.g., wrapped tools for result capture).
+        user_language: Language code — "fr", "en", or "es". Defaults to "fr".
     """
     from app.agent.personas import ALL_PERSONAS
 
     persona = ALL_PERSONAS.get(persona_id, DEFAULT_PERSONA) if persona_id else DEFAULT_PERSONA
-    system_prompt = build_system_prompt(persona)
+    system_prompt = build_system_prompt(persona, user_language=user_language)
 
     model = BidiNovaSonicModel(
         model_id=settings.NOVA_SONIC_MODEL_ID,

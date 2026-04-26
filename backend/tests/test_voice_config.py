@@ -21,7 +21,11 @@ def test_bidi_agent_has_all_tools():
     tool_names = agent.tool_names
     assert "get_natal_chart" in tool_names
     assert "draw_cards" in tool_names
+    assert "calculate_numerology" in tool_names
+    assert "draw_runes" in tool_names
+    assert "draw_oracle" in tool_names
+    assert "channel_intuitive" in tool_names
     assert "memory_read" in tool_names
     assert "memory_write" in tool_names
     assert "kb_search" in tool_names
-    assert len(tool_names) == 9
+    assert len(tool_names) == 13

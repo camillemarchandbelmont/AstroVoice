@@ -491,8 +491,11 @@ class TestSopKbIntegration:
     def test_sop_tools_table_includes_kb_search(self):
         from app.agent.sop import SOP_DEFAULT
         assert "kb_search" in SOP_DEFAULT
-        # Should be in the tools table
-        assert "Recherche sémantique" in SOP_DEFAULT or "base de connaissances" in SOP_DEFAULT
+        # Should be in the tools table (FR or EN)
+        assert any(kw in SOP_DEFAULT for kw in [
+            "Recherche sémantique", "base de connaissances",
+            "knowledge base", "Semantic search", "knowledge_base",
+        ])
 
     def test_agent_has_kb_search_tool(self):
         from app.agent.astrovoice_agent import ALL_TOOLS, KB_TOOLS
@@ -502,6 +505,6 @@ class TestSopKbIntegration:
 
     def test_agent_has_9_tools_total(self):
         from app.agent.astrovoice_agent import ALL_TOOLS
-        assert len(ALL_TOOLS) == 9, (
-            f"Expected 9 tools (5 astro + 1 tarot + 1 kb + 2 memory), got {len(ALL_TOOLS)}"
+        assert len(ALL_TOOLS) == 13, (
+            f"Expected 13 tools (5 astro + 5 voyance + 1 kb + 2 memory), got {len(ALL_TOOLS)}"
         )

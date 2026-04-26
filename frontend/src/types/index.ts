@@ -2,6 +2,9 @@
  * Shared types for AstroVoice frontend.
  */
 
+/** Supported app languages (detected from navigator.language). */
+export type AppLanguage = "fr" | "en" | "es";
+
 /** A single chat message in the conversation. */
 export interface ChatMessage {
   id: string;
@@ -33,6 +36,7 @@ export type VoiceStatus =
   | "listening"
   | "speaking"
   | "tool_calling"
+  | "rotating"
   | "error";
 
 export interface Transcript {

@@ -52,16 +52,16 @@ class TestSopToolsConsistency:
             f"SOP table tools {sop_tools} != agent tools {agent_tools}"
         )
 
-    def test_tool_count_is_9(self):
+    def test_tool_count_is_13(self):
         from app.agent.astrovoice_agent import ALL_TOOLS
-        assert len(ALL_TOOLS) == 9, f"Expected 9 tools, got {len(ALL_TOOLS)}"
+        assert len(ALL_TOOLS) == 13, f"Expected 13 tools, got {len(ALL_TOOLS)}"
 
     def test_tool_categories(self):
         from app.agent.astrovoice_agent import (
-            ASTRO_TOOLS, TAROT_TOOLS, KB_TOOLS, MEMORY_TOOLS,
+            ASTRO_TOOLS, VOYANCE_TOOLS, KB_TOOLS, MEMORY_TOOLS,
         )
         assert len(ASTRO_TOOLS) == 5, "Should have 5 astro tools"
-        assert len(TAROT_TOOLS) == 1, "Should have 1 tarot tool"
+        assert len(VOYANCE_TOOLS) == 5, "Should have 5 voyance tools"
         assert len(KB_TOOLS) == 1, "Should have 1 KB tool"
         assert len(MEMORY_TOOLS) == 2, "Should have 2 memory tools"
 
@@ -92,7 +92,7 @@ class TestSopPersonasConsistency:
 
     def test_sop_persona_section(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "## Persona active" in SOP_DEFAULT
+        assert any(kw in SOP_DEFAULT for kw in ["## Persona active", "## Active Persona"])
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -124,7 +124,9 @@ class TestSopDisciplines:
 
     def test_no_discipline_mixing_rule(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "MUST NOT mélanger" in SOP_DEFAULT or "ne pas mélanger" in SOP_DEFAULT.lower()
+        assert any(kw in SOP_DEFAULT for kw in [
+            "MUST NOT mélanger", "ne pas mélanger", "MUST NOT mix", "mix disciplines",
+        ])
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -189,7 +191,10 @@ class TestMemoryReadiness:
         from app.agent.sop import SOP_DEFAULT
         assert "memory_read" in SOP_DEFAULT
         assert "memory_write" in SOP_DEFAULT
-        assert "Charger la Mémoire" in SOP_DEFAULT
+        # SOP can be in French or English
+        assert any(kw in SOP_DEFAULT for kw in [
+            "Charger la Mémoire", "Load Memory", "Load User Memory",
+        ])
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -229,7 +234,7 @@ class TestGuardrailsReadiness:
     def test_sop_safety_rules(self):
         from app.agent.sop import SOP_DEFAULT
         assert "3114" in SOP_DEFAULT
-        assert "Interdictions" in SOP_DEFAULT
+        assert any(kw in SOP_DEFAULT for kw in ["Interdictions", "Prohibitions"])
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

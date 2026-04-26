@@ -6,11 +6,13 @@
  * - Enter to send, Shift+Enter for new line
  * - Send button with arrow icon
  * - Disabled state during agent processing
+ * - i18n labels (fr/en/es)
  */
 
 import { useState, useCallback, useRef, type KeyboardEvent } from "react";
 import VoiceButton from "./VoiceButton";
-import type { VoiceStatus } from "../types";
+import type { VoiceStatus, AppLanguage } from "../types";
+import { t } from "../lib/language";
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -18,9 +20,10 @@ interface ChatInputProps {
   voiceStatus: VoiceStatus;
   onVoiceStart: () => void;
   onVoiceStop: () => void;
+  language?: AppLanguage;
 }
 
-export default function ChatInput({ onSend, disabled, voiceStatus, onVoiceStart, onVoiceStop }: ChatInputProps) {
+export default function ChatInput({ onSend, disabled, voiceStatus, onVoiceStart, onVoiceStop, language = "fr" }: ChatInputProps) {
   const [input, setInput] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -55,17 +58,16 @@ export default function ChatInput({ onSend, disabled, voiceStatus, onVoiceStart,
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={disabled}
-          placeholder="Posez votre question à ASTRA..."
+          placeholder={t(language, "placeholder")}
           rows={1}
           className="flex-1 resize-none rounded-xl bg-gray-800 border border-gray-700 px-4 py-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500/40 disabled:opacity-50 transition-all duration-200"
         />
         <button
           onClick={handleSend}
           disabled={!canSend}
-          aria-label="Envoyer"
+          aria-label={t(language, "send")}
           className="flex-shrink-0 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-gray-700 disabled:text-gray-500 h-[44px] w-[44px] flex items-center justify-center text-white transition-all duration-200 shadow-lg shadow-purple-500/20 disabled:shadow-none"
         >
-          {/* Send arrow icon */}
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -77,7 +79,7 @@ export default function ChatInput({ onSend, disabled, voiceStatus, onVoiceStart,
         </button>
       </div>
       <p className="text-center text-[10px] text-gray-600 mt-2 max-w-3xl mx-auto">
-        Entrée pour envoyer · Shift+Entrée pour un retour à la ligne
+        {t(language, "hint")}
       </p>
     </div>
   );

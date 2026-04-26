@@ -290,15 +290,19 @@ class TestSopGuardrailsIntegration:
 
     def test_sop_has_interdictions_section(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "Interdictions" in SOP_DEFAULT
+        assert any(kw in SOP_DEFAULT for kw in ["Interdictions", "Prohibitions"])
 
     def test_sop_prohibits_medical(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "médical" in SOP_DEFAULT.lower() or "santé" in SOP_DEFAULT.lower()
+        assert any(kw in SOP_DEFAULT.lower() for kw in [
+            "médical", "santé", "medical", "healthcare",
+        ])
 
     def test_sop_prohibits_death_dates(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "date de décès" in SOP_DEFAULT.lower() or "dates exactes" in SOP_DEFAULT.lower()
+        assert any(kw in SOP_DEFAULT.lower() for kw in [
+            "date de décès", "dates exactes", "death date", "exact life dates",
+        ])
 
     def test_sop_includes_crisis_number(self):
         from app.agent.sop import SOP_DEFAULT
@@ -310,15 +314,21 @@ class TestSopGuardrailsIntegration:
 
     def test_sop_prohibits_financial_amounts(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "montants" in SOP_DEFAULT.lower() or "financier" in SOP_DEFAULT.lower()
+        assert any(kw in SOP_DEFAULT.lower() for kw in [
+            "montants", "financier", "financial", "exact sums",
+        ])
 
     def test_sop_prohibits_data_invention(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "inventer" in SOP_DEFAULT.lower()
+        assert any(kw in SOP_DEFAULT.lower() for kw in [
+            "inventer", "invention", "never invent", "invent",
+        ])
 
     def test_sop_prohibits_discipline_mixing(self):
         from app.agent.sop import SOP_DEFAULT
-        assert "mélanger" in SOP_DEFAULT.lower()
+        assert any(kw in SOP_DEFAULT.lower() for kw in [
+            "mélanger", "ne pas mélanger", "mix", "mixing",
+        ])
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

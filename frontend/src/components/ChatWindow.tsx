@@ -2,7 +2,7 @@
  * ChatWindow — Main chat area displaying messages with auto-scroll.
  *
  * Features:
- * - Welcome screen with clickable suggestion chips
+ * - Welcome screen with clickable suggestion chips (i18n)
  * - Auto-scroll on new content
  * - Typing indicator during connection
  * - Tool call indicator during tool execution
@@ -12,29 +12,23 @@
 import { useEffect, useRef } from "react";
 import MessageBubble from "./MessageBubble";
 import ToolCallIndicator from "./ToolCallIndicator";
-import type { ChatMessage, ActiveToolCall, AgentStatus } from "../types";
+import type { ChatMessage, ActiveToolCall, AgentStatus, AppLanguage } from "../types";
+import { SUGGESTIONS, t } from "../lib/language";
 
 interface ChatWindowProps {
   messages: ChatMessage[];
   activeToolCall: ActiveToolCall | null;
   status: AgentStatus;
   onSendSuggestion?: (text: string) => void;
+  language?: AppLanguage;
 }
-
-const SUGGESTIONS = [
-  { emoji: "🌟", text: "Calcule mon thème natal" },
-  { emoji: "🃏", text: "Tire-moi les cartes" },
-  { emoji: "♈", text: "Mon horoscope de la semaine" },
-  { emoji: "💕", text: "Tirage amour" },
-  { emoji: "💼", text: "Guidance carrière" },
-  { emoji: "🔮", text: "Que me réserve l'avenir ?" },
-];
 
 export default function ChatWindow({
   messages,
   activeToolCall,
   status,
   onSendSuggestion,
+  language = "fr",
 }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -56,40 +50,34 @@ export default function ChatWindow({
     <div ref={containerRef} className="flex-1 overflow-y-auto px-4 py-6">
       <div className="max-w-3xl mx-auto">
         {/* Welcome screen when no messages */}
-        {messages.length === 0 && (
-          <div className="text-center py-16 animate-fade-in-up">
-            {/* Logo / Icon */}
-            <div className="text-7xl mb-6 drop-shadow-lg">✨🔮</div>
+    {messages.length === 0 && (
+      <div className="text-center py-16 animate-fade-in-up">
+        {/* Logo / Icon */}
+        <div className="text-7xl mb-6 drop-shadow-lg">✨🔮</div>
 
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent mb-3">
-              Bienvenue chez ASTRA
-            </h2>
+        <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-400 via-violet-400 to-indigo-400 bg-clip-text text-transparent mb-3">
+          {t(language, "welcome")}
+        </h2>
 
-            <p className="text-gray-400 max-w-lg mx-auto text-sm leading-relaxed mb-2">
-              Je suis votre guide en <strong className="text-purple-300">astrologie</strong> et{" "}
-              <strong className="text-purple-300">tarot</strong>.
-              Posez-moi une question ou choisissez une consultation ci-dessous.
-            </p>
+        <p className="text-gray-400 max-w-lg mx-auto text-sm leading-relaxed mb-2">
+          {t(language, "welcomeSubtitle")}
+        </p>
 
-            <p className="text-gray-500 text-xs mb-8">
-              Consultations en français · Tirages sécurisés · Interprétations personnalisées
-            </p>
-
-            {/* Clickable suggestion chips */}
-            <div className="flex flex-wrap justify-center gap-2 max-w-md mx-auto">
-              {SUGGESTIONS.map(({ emoji, text }) => (
-                <button
-                  key={text}
-                  onClick={() => handleSuggestionClick(text)}
-                  disabled={status !== "idle"}
-                  className="text-xs px-3 py-2 rounded-full bg-gray-800/80 border border-gray-700 text-gray-300 hover:border-purple-500/50 hover:text-purple-300 hover:bg-gray-800 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {emoji} {text}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* Clickable suggestion chips */}
+        <div className="flex flex-wrap justify-center gap-2 max-w-md mx-auto mt-8">
+          {SUGGESTIONS[language].map(({ emoji, text }) => (
+            <button
+              key={text}
+              onClick={() => handleSuggestionClick(text)}
+              disabled={status !== "idle"}
+              className="text-xs px-3 py-2 rounded-full bg-gray-800/80 border border-gray-700 text-gray-300 hover:border-purple-500/50 hover:text-purple-300 hover:bg-gray-800 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {emoji} {text}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
 
         {/* Messages */}
         {messages.map((msg) => (

@@ -289,8 +289,13 @@ class TestVisualToolsCoverage:
     def test_visual_tools_expected_set(self):
         from app.voice.tool_result_hook import VISUAL_TOOLS
 
-        expected = {"draw_cards", "get_natal_chart", "get_transits",
-                    "get_weekly_transits", "get_horoscope", "get_compatibility"}
+        expected = {
+            # Astrology
+            "draw_cards", "get_natal_chart", "get_transits",
+            "get_weekly_transits", "get_horoscope", "get_compatibility",
+            # Voyance (added in Phase 1+)
+            "calculate_numerology", "draw_runes", "draw_oracle", "channel_intuitive",
+        }
         assert VISUAL_TOOLS == expected
 
 

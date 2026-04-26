@@ -1,8 +1,8 @@
 /**
  * App — Root component for AstroVoice chat interface.
  *
- * Dark astro/mystique theme with responsive layout.
- * Switches between chat mode and split-screen voice mode.
+ * Switches between text chat mode and split-screen voice mode.
+ * Detects user language from navigator.language (fr/en/es).
  */
 
 import { useAstroAgent } from "./hooks/useAstroAgent";
@@ -20,7 +20,9 @@ export default function App() {
   const isDisabled =
     status === "connecting" || status === "streaming" || status === "tool_calling";
 
-  const voiceActive = voice.status !== "idle" && voice.status !== "error";
+  const voiceActive =
+    voice.status !== "idle" &&
+    voice.status !== "error";
 
   return (
     <div className="h-screen flex flex-col bg-gray-950 text-gray-100">
@@ -33,6 +35,8 @@ export default function App() {
           transcripts={voice.transcripts}
           voiceMessages={voice.voiceMessages}
           activeToolCall={voice.activeToolCall}
+          sessionTimeLeft={voice.sessionTimeLeft}
+          language={voice.language}
           onStop={voice.stopVoice}
         />
       ) : (
@@ -42,6 +46,7 @@ export default function App() {
             activeToolCall={activeToolCall}
             status={status}
             onSendSuggestion={sendMessage}
+            language={voice.language}
           />
           <ChatInput
             onSend={sendMessage}
@@ -49,6 +54,7 @@ export default function App() {
             voiceStatus={voice.status}
             onVoiceStart={voice.startVoice}
             onVoiceStop={voice.stopVoice}
+            language={voice.language}
           />
         </>
       )}

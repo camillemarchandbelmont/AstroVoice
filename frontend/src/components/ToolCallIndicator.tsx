@@ -14,6 +14,7 @@ interface ToolCallIndicatorProps {
 /** Map tool names to user-friendly labels with emoji. */
 function getToolLabel(toolName: string): { label: string; gradient: string } {
   const tools: Record<string, { label: string; gradient: string }> = {
+    // Astrology
     get_natal_chart: {
       label: "🔮 ASTRA calcule votre thème natal...",
       gradient: "from-purple-500/20 to-indigo-500/20",
@@ -23,25 +24,48 @@ function getToolLabel(toolName: string): { label: string; gradient: string } {
       gradient: "from-blue-500/20 to-cyan-500/20",
     },
     get_weekly_transits: {
-      label: "📅 ASTRA calcule vos transits de la semaine...",
-      gradient: "from-blue-500/20 to-violet-500/20",
+      label: "📅 ASTRA prépare vos transits hebdomadaires...",
+      gradient: "from-blue-500/20 to-indigo-500/20",
     },
     get_horoscope: {
       label: "♈ ASTRA consulte votre horoscope...",
       gradient: "from-amber-500/20 to-orange-500/20",
     },
     get_compatibility: {
-      label: "💫 ASTRA analyse votre compatibilité...",
-      gradient: "from-pink-500/20 to-rose-500/20",
+      label: "💞 ASTRA analyse la compatibilité...",
+      gradient: "from-rose-500/20 to-pink-500/20",
     },
+    // Tarot
     draw_cards: {
       label: "🃏 ASTRA tire les cartes...",
       gradient: "from-violet-500/20 to-fuchsia-500/20",
     },
+    // Numerology
+    calculate_numerology: {
+      label: "🔢 ASTRA calcule votre numérologie...",
+      gradient: "from-yellow-500/20 to-amber-500/20",
+    },
+    // Runes
+    draw_runes: {
+      label: "ᚱ ASTRA tire les runes...",
+      gradient: "from-stone-500/20 to-amber-600/20",
+    },
+    // Oracle
+    draw_oracle: {
+      label: "🌙 ASTRA consulte l'oracle...",
+      gradient: "from-violet-500/20 to-purple-500/20",
+    },
+    // Intuitive
+    channel_intuitive: {
+      label: "✨ ASTRA canalise l'énergie...",
+      gradient: "from-teal-500/20 to-cyan-500/20",
+    },
+    // KB
     kb_search: {
       label: "📚 ASTRA consulte ses références...",
       gradient: "from-emerald-500/20 to-teal-500/20",
     },
+    // Memory
     memory_read: {
       label: "🧠 ASTRA consulte sa mémoire...",
       gradient: "from-sky-500/20 to-blue-500/20",
@@ -52,11 +76,9 @@ function getToolLabel(toolName: string): { label: string; gradient: string } {
     },
   };
 
-  // Try exact match, then prefix match for namespaced tools
   const match = tools[toolName];
   if (match) return match;
 
-  // Fallback for unknown tools
   return {
     label: `⚙️ ASTRA utilise ${toolName}...`,
     gradient: "from-gray-500/20 to-gray-600/20",
@@ -68,7 +90,7 @@ export default function ToolCallIndicator({ toolCall }: ToolCallIndicatorProps) 
 
   return (
     <div className="flex justify-start mb-4 gap-2">
-      {/* Avatar placeholder to align with messages */}
+      {/* Avatar placeholder */}
       <div className="flex-shrink-0 mt-1">
         <div className="h-8 w-8 rounded-full bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center text-sm shadow-lg shadow-purple-500/20 animate-pulse">
           ✨

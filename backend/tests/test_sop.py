@@ -100,7 +100,7 @@ class TestSOPStructure:
 
 
 class TestSOPSteps:
-    """Validate all 5 SOP steps are present with correct keywords."""
+    """Validate all SOP steps are present with correct keywords."""
 
     @pytest.fixture
     def sop(self) -> str:
@@ -111,26 +111,27 @@ class TestSOPSteps:
 
     def test_has_step_1(self, sop: str):
         assert "## Step 1" in sop
-        assert "Accueil" in sop or "Identification" in sop
+        # French or English keyword
+        assert any(kw in sop for kw in ["Accueil", "Identification", "Load Memory", "Charger"])
 
     def test_has_step_2(self, sop: str):
         assert "## Step 2" in sop
-        assert "Discipline" in sop
+        assert any(kw in sop for kw in ["Discipline", "discipline"])
 
     def test_has_step_3(self, sop: str):
         assert "## Step 3" in sop
-        assert "Outil MCP" in sop or "Appeler" in sop
+        assert any(kw in sop for kw in ["Outil MCP", "Appeler", "Call", "MCP Tool"])
 
     def test_has_step_4(self, sop: str):
         assert "## Step 4" in sop
-        assert "Contexte" in sop or "Enrichir" in sop
+        assert any(kw in sop for kw in ["Contexte", "Enrichir", "Knowledge Base", "Enrich"])
 
     def test_has_step_5(self, sop: str):
         assert "## Step 5" in sop
-        assert "Synthétiser" in sop or "Répondre" in sop
+        assert any(kw in sop for kw in ["Synthétiser", "Répondre", "Synthesize", "Respond"])
 
     def test_has_interdictions(self, sop: str):
-        assert "Interdictions" in sop or "MUST NOT" in sop
+        assert any(kw in sop for kw in ["Interdictions", "Prohibitions", "MUST NOT"])
 
 
 class TestSOPToolReferences:
@@ -185,19 +186,21 @@ class TestSOPSafetyRules:
         return SOP_DEFAULT
 
     def test_no_medical_predictions(self, sop: str):
-        assert "médical" in sop.lower() or "santé" in sop.lower()
+        assert any(kw in sop.lower() for kw in ["médical", "santé", "medical", "healthcare"])
 
     def test_no_exact_dates(self, sop: str):
-        assert "dates exactes" in sop.lower() or "date de décès" in sop.lower()
+        assert any(kw in sop.lower() for kw in [
+            "dates exactes", "date de décès", "exact life dates", "death date",
+        ])
 
     def test_mental_health_redirect(self, sop: str):
         assert "3114" in sop, "SOP must include national suicide prevention number"
 
     def test_no_data_invention(self, sop: str):
-        assert "inventer" in sop.lower() or "invention" in sop.lower()
+        assert any(kw in sop.lower() for kw in ["inventer", "invention", "invent", "never invent"])
 
     def test_no_discipline_mixing(self, sop: str):
-        assert "mélanger" in sop.lower() or "ne pas mélanger" in sop.lower()
+        assert any(kw in sop.lower() for kw in ["mélanger", "ne pas mélanger", "mix", "mixing"])
 
 
 class TestSOPDisciplineRules:
@@ -209,8 +212,11 @@ class TestSOPDisciplineRules:
 
     def test_tarot_no_birth_data_required(self, sop: str):
         # The SOP should explicitly state tarot doesn't need birth data
-        assert "MUST NOT demander les données de naissance" in sop or \
-               "MUST NOT demander" in sop
+        assert any(kw in sop for kw in [
+            "MUST NOT demander les données de naissance",
+            "MUST NOT demander",
+            "MUST NOT ask for birth data",
+        ])
 
     def test_astrology_needs_birth_data(self, sop: str):
         assert "birth_date" in sop
@@ -219,7 +225,10 @@ class TestSOPDisciplineRules:
 
     def test_unknown_birth_time_handling(self, sop: str):
         assert "12:00" in sop, "SOP must specify default birth time"
-        assert "approximat" in sop.lower(), "SOP must warn about approximate results"
+        assert any(kw in sop.lower() for kw in ["approximat", "approximate"])
 
     def test_one_question_at_a_time(self, sop: str):
-        assert "une question" in sop.lower() or "pas plusieurs questions" in sop.lower()
+        assert any(kw in sop.lower() for kw in [
+            "une question", "pas plusieurs questions",
+            "one question", "one clarifying question",
+        ])

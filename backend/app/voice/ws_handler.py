@@ -64,13 +64,24 @@ async def voice_ws_handler(ws: WebSocket) -> None:
             await ws.close()
             return
 
+        # Extract language from start message (fr/en/es, default fr)
+        user_language = str(msg.get("language", "fr")).lower()[:2]
+        if user_language not in ("fr", "en", "es"):
+            user_language = "fr"
+
+        is_rotation = bool(msg.get("rotation", False))
+        previous_context = str(msg.get("previous_transcripts", ""))
+        if is_rotation:
+            logger.info("Voice session ROTATION (language=%s)", user_language)
+        else:
+            logger.info("Voice session started (language=%s)", user_language)
+
         # Create BidiAgent with patched tools to capture visual results
         tool_result_queue: queue.Queue = queue.Queue()
         patched_tools = patch_tools_for_voice(ALL_TOOLS, tool_result_queue)
-        agent = create_bidi_agent(tools=patched_tools)
+        agent = create_bidi_agent(tools=patched_tools, user_language=user_language)
         await agent.start()
-        await _safe_send(ws, {"type": "started"})
-        logger.info("Voice session started")
+        await _safe_send(ws, {"type": "started", "language": user_language, "rotation": is_rotation})
 
         # Background task: poll thread-safe queue and forward tool results → WebSocket
         async def forward_tool_results():
